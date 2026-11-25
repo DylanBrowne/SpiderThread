@@ -8,6 +8,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 // This class takes a raw HTTP response and parses it to extract the status code, headers, and HTML content.
+@Deprecated
 public class HttpResponseParser {
 
     /** Keeps track of the current index in the response string while parsing */
