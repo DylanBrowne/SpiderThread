@@ -2,7 +2,7 @@
 // Replaced by Java's built-in HttpClient API.
 // Retained for reference to manual HTTP response parsing.
 
-package model;
+package model.archive;
 
 import java.util.HashMap;
 import java.util.Map;
