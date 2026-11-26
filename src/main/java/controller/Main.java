@@ -1,12 +1,9 @@
 package controller;
 
-import java.io.IOException;
-import java.net.http.HttpResponse;
 import java.util.Scanner;
 
 import javafx.application.Application;
 import model.HtmlParser;
-import model.PageFetcher;
 import view.SpiderThreadDashboard;
 
 public class Main {
@@ -23,19 +20,19 @@ public class Main {
         Scanner sc = new Scanner(System.in);
 
 
-        System.out.print("Please enter the URL: ");
-        final String theURL = sc.nextLine();
+        //System.out.print("Please enter the URL: ");
+        //final String theURL = sc.nextLine();
 
-        try {
-            HttpResponse fetcher = PageFetcher.fetchPage(theURL);
-            HtmlParser parser = new HtmlParser();
-            parser.parse(fetcher.body().toString());
-            
-        } catch (IOException ex) {
-            System.getLogger(Main.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
-        } catch (InterruptedException ex) {
-            System.getLogger(Main.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
-        }
+        //try {
+        //    HttpResponse fetcher = PageFetcher.fetchPage(theURL);
+        //    HtmlParser parser = new HtmlParser();
+        //    parser.parse(fetcher.body().toString());
+        //    
+        //} catch (IOException ex) {
+        //    System.getLogger(Main.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+        //} catch (InterruptedException ex) {
+        //    System.getLogger(Main.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+        //}
 
         HtmlParser htmlParser = new HtmlParser();
 
