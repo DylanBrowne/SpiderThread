@@ -4,8 +4,10 @@ import java.io.IOException;
 import java.net.http.HttpResponse;
 import java.util.Scanner;
 
+import javafx.application.Application;
 import model.HtmlParser;
 import model.PageFetcher;
+import view.SpiderThreadDashboard;
 
 public class Main {
     public static void main(String[] theArgs) {
@@ -36,7 +38,9 @@ public class Main {
         }
 
         HtmlParser htmlParser = new HtmlParser();
-        
+
+        Application.launch(SpiderThreadDashboard.class, theArgs);
+
         sc.close();
 
     }
