@@ -1,6 +1,5 @@
 package view;
-
-
+import controller.Main;
 import javafx.application.Application;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
@@ -11,6 +10,7 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
 public class SpiderThreadDashboard extends Application {
+    final private Main myController = new Main();
 
     public SpiderThreadDashboard() {}
 
@@ -26,6 +26,11 @@ public class SpiderThreadDashboard extends Application {
 
         Button crawlButton = new Button("Crawl");
         crawlButton.setStyle("-fx-font-size: 14px;");
+
+        crawlButton.setOnAction(event -> {
+            final String url = text.getText();
+            myController.startCrawl(url);
+        });
         
         VBox vbox = new VBox();
         vbox.setAlignment(Pos.CENTER);
