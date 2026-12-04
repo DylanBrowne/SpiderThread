@@ -1,5 +1,8 @@
 package model;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class HtmlParser {
     /**
      * Parses an HTML string by traversing its contents and identifying HTML tags
@@ -8,10 +11,12 @@ public class HtmlParser {
      *
      * @param theHtml the HTML string to parse
      */
-    public void parse(final String theHtml) {
+    public List<String> parse(final String theHtml) {
+        List<String> urls = new ArrayList<>();
+
         int currentIndex = 0;
         // Traverse the entire HTML
-        while (currentIndex < theHtml.length() && theHtml.charAt(currentIndex) != '\n') {
+        while (currentIndex < theHtml.length()) {
             //System.out.println("Current index: " + currentIndex);
             //System.out.println("Current char: " + theHtml.charAt(currentIndex));
             char currentChar = theHtml.charAt(currentIndex);
@@ -19,19 +24,40 @@ public class HtmlParser {
             // Parse the tag
             if (currentChar == '<') {
                 String tag = getTag(currentIndex + 1, theHtml); // (currentIndex + 1) to get past the starting '<'
-                System.out.println("Tag: " + tag);
+                // Identify anchor elements
+                if (tag.matches("(?is)^a\\s.*")) {
+                    int hrefIndex = tag.indexOf("href=");
+
+                    if (hrefIndex != -1) {
+                        int start = hrefIndex + 5;
+
+                        if (start < tag.length()) {
+                            char quote = tag.charAt(start);
+
+                            if (quote == '"' || quote == '\'') {
+                                int end = tag.indexOf(quote, start + 1);
+
+                                if (end != -1) {
+                                    urls.add(tag.substring(start + 1, end));
+                                }
+                            }
+                        }
+                    }
+                }
+                // System.out.println("Tag: " + tag);
                 currentIndex += tag.length() + 2; // (tag.length() + 2) to account for '<' and '>'
 
             // Parse the body
             } else {
                 String body = getBody(currentIndex, theHtml);
-                System.out.println("Body: " + body);
+                // System.out.println("Body: " + body);
                 currentIndex += body.length();
                 
             }
-            //currentIndex++;
         }
         currentIndex++; // moves past the last '\n' at the end of the HTML
+
+        return urls;
     }
 
     /**
@@ -73,23 +99,14 @@ public class HtmlParser {
      */
     public String getBody(int theCurrentIndex, final String theHtml) {
         StringBuilder body = new StringBuilder();
-        char theCurrentChar = theHtml.charAt(theCurrentIndex);
 
-        // Traverse until the beginning of the next tag
-        while (theCurrentChar != '<') {
-            if (theCurrentIndex == theHtml.length() - 1) {
-                throw new IllegalArgumentException("HTML text body has no ending point");
-            }
-            body.append(theCurrentChar);
+        while (theCurrentIndex < theHtml.length()
+                && theHtml.charAt(theCurrentIndex) != '<') {
+
+            body.append(theHtml.charAt(theCurrentIndex));
             theCurrentIndex++;
-            theCurrentChar = theHtml.charAt(theCurrentIndex);
         }
-        
+
         return body.toString();
     }
-
-
-
-
-
 }

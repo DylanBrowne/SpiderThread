@@ -1,12 +1,9 @@
 package controller;
 
-import java.io.IOException;
-import java.net.http.HttpResponse;
 import java.util.Scanner;
 
 import javafx.application.Application;
-import model.HtmlParser;
-import model.PageFetcher;
+import model.CrawlManager;
 import view.SpiderThreadDashboard;
 
 public class Main {
@@ -29,25 +26,17 @@ public class Main {
         //System.out.print("Please enter the URL: ");
         //final String theURL = sc.nextLine();
 
-        HtmlParser htmlParser = new HtmlParser();
-
         Application.launch(SpiderThreadDashboard.class, theArgs);
+
 
         sc.close();
 
     }
 
     public void startCrawl(String theUrl) {
-        try {
-            HttpResponse fetcher = PageFetcher.fetchPage(theUrl);
-            HtmlParser parser = new HtmlParser();
-            parser.parse(fetcher.body().toString());
-            
-        } catch (IOException ex) {
-            System.getLogger(Main.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
-        } catch (InterruptedException ex) {
-            System.getLogger(Main.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
-        }
+        CrawlManager crawlManager = new CrawlManager(theUrl);
+
+        crawlManager.startCrawl();
     }
 }
 

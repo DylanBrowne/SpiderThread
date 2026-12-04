@@ -35,7 +35,7 @@ public class PageFetcher {
         myURL = theURL;
     }
 
-    public static HttpResponse fetchPage(final String theUrl) throws IOException, InterruptedException {
+    public static HttpResponse<String> fetchPage(final String theUrl) throws IOException, InterruptedException {
         final HttpRequest request = HttpRequest.newBuilder()
             .uri(URI.create(theUrl))
             .header("User-Agent", "MyWebCrawler/1.0")
