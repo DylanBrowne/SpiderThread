@@ -2,6 +2,7 @@ package model;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class HtmlParser {
     /**
@@ -26,19 +27,39 @@ public class HtmlParser {
                 String tag = getTag(currentIndex + 1, theHtml); // (currentIndex + 1) to get past the starting '<'
                 // Identify anchor elements
                 if (tag.matches("(?is)^a\\s.*")) {
-                    int hrefIndex = tag.indexOf("href=");
+                    int hrefIndex = tag.toLowerCase(Locale.ROOT).indexOf("href");
 
-                    if (hrefIndex != -1) {
-                        int start = hrefIndex + 5;
+                    if (hrefIndex != -1
+                        && hrefIndex + 4 < tag.length()
+                        && (Character.isWhitespace(tag.charAt(hrefIndex + 4))
+                        || tag.charAt(hrefIndex + 4) == '=')) {
+                            
+                        int index = hrefIndex + 4;
 
-                        if (start < tag.length()) {
-                            char quote = tag.charAt(start);
+                        // Skip whitespace after href
+                        while (index < tag.length() && Character.isWhitespace(tag.charAt(index))) {
+                            index++;
+                        }
 
-                            if (quote == '"' || quote == '\'') {
-                                int end = tag.indexOf(quote, start + 1);
+                        // Verify equals sign
+                        if (index < tag.length() && tag.charAt(index) == '=') {
+                            index++;
 
-                                if (end != -1) {
-                                    urls.add(tag.substring(start + 1, end));
+                            // Skip whitespace after equals sign
+                            while (index < tag.length() && Character.isWhitespace(tag.charAt(index))) {
+                                index++;
+                            }
+
+                            // Extract quoted URL
+                            if (index < tag.length()) {
+                                char quote = tag.charAt(index);
+
+                                if (quote == '"' || quote == '\'') {
+                                    int end = tag.indexOf(quote, index + 1);
+
+                                    if (end != -1) {
+                                        urls.add(tag.substring(index + 1, end));
+                                    }
                                 }
                             }
                         }
