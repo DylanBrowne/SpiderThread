@@ -45,12 +45,10 @@ public class CrawlManager {
                     //URI absoluteUri = baseUri.resolve(url);
 
                     try {
-                        URI absoluteUri = baseUri.resolve(url);
+                        String normalizedUrl = UrlNormalizer.normalizeUrl(baseUri.toString(), url);
 
-                        String discoveredUrl = absoluteUri.toString();
-
-                        if (myDiscoveredUrls.add(discoveredUrl)) {
-                            myUrlQueue.add(discoveredUrl);
+                        if (normalizedUrl != null && myDiscoveredUrls.add(normalizedUrl)) {
+                            myUrlQueue.add(normalizedUrl);
                         }
 
                     } catch (IllegalArgumentException ex) {
