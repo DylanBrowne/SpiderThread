@@ -12,12 +12,15 @@ public class CrawlManager {
 
     private final Queue<String> myUrlQueue = new ArrayDeque<>();
 
+    private final Set<String> myDiscoveredUrls = new HashSet<>();
+
     private final Set<String> myVisitedUrls = new HashSet<>();
 
     private final WebCrawler myWebCrawler = new WebCrawler();
 
     public CrawlManager(final String theUrl) {
         myUrlQueue.add(theUrl);
+        myDiscoveredUrls.add(theUrl);
     }
 
     public void startCrawl() {
@@ -39,13 +42,19 @@ public class CrawlManager {
                 for (String url : myWebCrawler.crawl(currentUrl)) {
 
                     // Resolve relative URLs
-                    URI absoluteUri = baseUri.resolve(url);
+                    //URI absoluteUri = baseUri.resolve(url);
 
-                    String discoveredUrl = absoluteUri.toString();
+                    try {
+                        URI absoluteUri = baseUri.resolve(url);
 
-                    // Add unseen URLs to queue
-                    if (!myVisitedUrls.contains(discoveredUrl)) {
-                        myUrlQueue.add(discoveredUrl);
+                        String discoveredUrl = absoluteUri.toString();
+
+                        if (myDiscoveredUrls.add(discoveredUrl)) {
+                            myUrlQueue.add(discoveredUrl);
+                        }
+
+                    } catch (IllegalArgumentException ex) {
+                        System.err.println("Skipping malformed URL: " + url);
                     }
                 }
 
