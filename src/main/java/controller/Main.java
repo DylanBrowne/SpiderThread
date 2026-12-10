@@ -1,9 +1,11 @@
 package controller;
 
 import java.util.Scanner;
+import java.util.function.Consumer;
 
 import javafx.application.Application;
 import model.CrawlManager;
+import model.CrawlProgress;
 import view.SpiderThreadDashboard;
 
 public class Main {
@@ -33,10 +35,9 @@ public class Main {
 
     }
 
-    public void startCrawl(String theUrl) {
-        CrawlManager crawlManager = new CrawlManager(theUrl);
-
-        crawlManager.startCrawl();
+    public void startCrawl(final String theUrl, final Consumer<CrawlProgress> theProgressListener) {
+        CrawlManager manager = new CrawlManager(theUrl);
+        manager.startCrawl(theProgressListener);
     }
 }
 

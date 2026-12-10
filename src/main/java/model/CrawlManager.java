@@ -5,8 +5,10 @@ import java.io.IOException;
 import java.net.URI;
 import java.util.ArrayDeque;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Queue;
 import java.util.Set;
+import java.util.function.Consumer;
 
 public class CrawlManager {
 
@@ -23,7 +25,7 @@ public class CrawlManager {
         myDiscoveredUrls.add(theUrl);
     }
 
-    public void startCrawl() {
+    public void startCrawl(final Consumer<CrawlProgress> theProgressListener) {
 
         while (!myUrlQueue.isEmpty()) {
 
@@ -33,6 +35,8 @@ public class CrawlManager {
                 continue;
             }
 
+            publishProgress(currentUrl, theProgressListener);
+
             try {
                 System.out.println("Crawling: " + currentUrl);
 
@@ -41,18 +45,10 @@ public class CrawlManager {
                 // Process one webpage
                 for (String url : myWebCrawler.crawl(currentUrl)) {
 
-                    // Resolve relative URLs
-                    //URI absoluteUri = baseUri.resolve(url);
+                    String normalizedUrl = UrlNormalizer.normalizeUrl(baseUri.toString(), url);
 
-                    try {
-                        String normalizedUrl = UrlNormalizer.normalizeUrl(baseUri.toString(), url);
-
-                        if (normalizedUrl != null && myDiscoveredUrls.add(normalizedUrl)) {
-                            myUrlQueue.add(normalizedUrl);
-                        }
-
-                    } catch (IllegalArgumentException ex) {
-                        System.err.println("Skipping malformed URL: " + url);
+                    if (normalizedUrl != null && myDiscoveredUrls.add(normalizedUrl)) {
+                        myUrlQueue.add(normalizedUrl);
                     }
                 }
 
@@ -66,8 +62,21 @@ public class CrawlManager {
                 Thread.currentThread().interrupt();
                 return;
             }
+
+            publishProgress(null, theProgressListener);
         }
 
         System.out.println("Crawling completed.");
+    }
+
+    private void publishProgress(final String theCurrentUrl, final Consumer<CrawlProgress> theProgressListener) {
+
+        CrawlProgress progress = new CrawlProgress(
+            theCurrentUrl,
+            Set.copyOf(myVisitedUrls),
+            List.copyOf(myUrlQueue)
+        );
+
+        theProgressListener.accept(progress);
     }
 }
