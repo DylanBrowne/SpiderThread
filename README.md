@@ -1,8 +1,8 @@
 # SpiderThread
 
-SpiderThread is a Java-based web crawler being built from the ground up to explore how web crawlers work at a lower level.
+SpiderThread is a Java-based web crawler built from the ground up to explore the underlying concepts involved in web crawling, networking, and distributed information retrieval.
 
-The project focuses on understanding the process of retrieving webpages, communicating over HTTP, parsing raw HTTP responses, and processing HTML before eventually expanding into a larger crawling and indexing system.
+The project focuses on understanding how webpages are retrieved, how HTML is parsed, how URLs are discovered and tracked, and how crawling operations are coordinated. It is being developed incrementally, with the long-term goal of expanding into a multithreaded crawling and indexing system.
 
 ## Current Status
 
@@ -10,151 +10,196 @@ The project focuses on understanding the process of retrieving webpages, communi
 
 Currently implemented:
 
-* HTTP and HTTPS webpage retrieval
-* Raw HTTP GET requests using Java sockets
-* HTTP response status-code parsing
-* Basic HTML tag and text parsing
-* URL host, port, and path extraction
+- HTTP and HTTPS webpage retrieval using Java's `HttpClient`
+- Custom HTML parsing without external parsing libraries
+- HTML tag and text identification
+- URL extraction from HTML
+- Recursive crawling through discovered URLs
+- URL queue management
+- Visited and discovered URL tracking
+- JavaFX graphical user interface
+- Crawling progress reporting between the crawler and dashboard
 
-Planned features include:
+Currently being developed:
 
-* Recursive webpage crawling
-* Visited-URL tracking
-* Multithreaded crawling
-* PostgreSQL persistence
-* Search and indexing
-* Spring Boot REST API
-* Docker support
+- Non-blocking background crawling
+- Crawl cancellation and stopping
+- URL normalization and validation
+- Improved error handling and HTTP response processing
+
+Planned features:
+
+- Multithreaded crawling
+- Domain restrictions and crawl limits
+- PostgreSQL persistence
+- Content indexing and search
+- Spring Boot REST API
+- Docker support
 
 ## Technologies
 
-* **Java**
-* TCP/IP Sockets
-* HTTP / HTTPS
-* `Socket` / `SSLSocket`
-* Java I/O
-* Data Structures (`HashSet`, `StringBuilder`)
+- **Java 25**
+- **Maven**
+- **JavaFX**
+- Java `HttpClient`
+- HTTP / HTTPS
+- TCP/IP networking
+- Java Collections (`HashSet`, `Queue`, `List`)
+- Java Concurrency
 
 ## Architecture
 
-SpiderThread is being developed as a collection of components with separate responsibilities:
+SpiderThread follows a separation-of-concerns approach, with individual components responsible for different parts of the crawling process.
 
 ```text
-URL
- │
- ▼
-PageFetcher
- │
- │ Raw HTTP Response
- ▼
-HttpResponseParser
- │
- │ HTML Content
- ▼
-HtmlParser
- │
- │ Parsed Content
- ▼
-WebCrawler
- │
- ▼
-Future: Indexing / Storage / Search
+                  Main
+                   |
+                   ▼
+          SpiderThreadDashboard
+                   |
+                   ▼
+              CrawlManager
+                   |
+                   ▼
+               WebCrawler
+                   |
+          ┌────────┴────────┐
+          ▼                 ▼
+      PageFetcher       HtmlParser
+          |                 |
+          ▼                 ▼
+      HttpClient       Discovered URLs
+          |                 |
+          ▼                 |
+      HTML Content          |
+          |                 |
+          └────────┬────────┘
+                   |
+                   ▼
+              CrawlManager
+                   |
+                   ▼
+             URL Queue
 ```
 
-### PageFetcher
+### Main
 
-Responsible for communicating with the target server and retrieving its response.
+Acts as the application's entry point and coordinates the initialization of the application.
 
-It currently:
+### SpiderThreadDashboard
 
-* Extracts the hostname, port, and path from a URL
-* Opens a regular socket for HTTP
-* Opens an SSL socket for HTTPS
-* Sends a raw HTTP `GET` request
-* Reads the server's response
+Provides a JavaFX graphical interface for interacting with the crawler.
 
-### HttpResponseParser
+The dashboard is responsible for:
 
-Responsible for interpreting the raw HTTP response.
+- Accepting a starting URL
+- Starting and stopping crawling operations
+- Displaying crawling progress
+- Displaying processed URLs
+- Displaying URLs waiting in the queue
+- Showing processed and queued URL counts
 
-Currently, it extracts and validates the HTTP status code from the response.
+### CrawlManager
 
-Future responsibilities include extracting:
+Coordinates the overall crawling process.
 
-* Response headers
-* HTML response body
+Its responsibilities include:
 
-### HtmlParser
-
-Responsible for traversing raw HTML and separating tags from text content.
-
-The current parser operates directly on the HTML string and identifies content between `<` and `>` as tags and content between tags as document text.
+- Managing the URL queue
+- Tracking discovered URLs
+- Tracking visited URLs
+- Coordinating webpage processing
+- Adding newly discovered URLs to the queue
+- Reporting crawling progress to the dashboard
 
 ### WebCrawler
 
-The crawler component is currently under development.
+Responsible for processing individual webpages.
 
-Its eventual responsibility will be to coordinate webpage traversal, keep track of visited URLs, and pass retrieved pages through the parsing pipeline.
+It coordinates webpage retrieval and HTML parsing, allowing discovered URLs to be returned to the crawling process.
 
-## Example
+### PageFetcher
 
-The current HTTP response parser can process a raw HTTP status line:
+Responsible for retrieving webpage content using Java's `HttpClient`.
 
-```java
-HttpResponseParser parser = new HttpResponseParser();
+It handles HTTP requests and returns the server's response for further processing.
 
-int statusCode = parser.getStatus("HTTP/1.1 200 OK");
+### HtmlParser
 
-System.out.println("Status code: " + statusCode);
-```
+Responsible for traversing raw HTML and identifying tags, text, and URLs.
 
-Output:
+The parser is implemented manually rather than relying on external HTML parsing libraries. This provides an opportunity to explore how HTML content can be processed at a lower level.
 
-```text
-Status code: 200
-```
+### CrawlProgress
 
-## Goals
+Provides a snapshot of crawling information to the dashboard.
 
-SpiderThread is primarily a learning project focused on understanding the underlying systems involved in web crawling rather than relying entirely on high-level libraries.
+It allows the user interface to display information about the current crawling operation without directly managing the crawler's internal collections.
 
-The long-term goal is to build a complete crawler that can:
+## Crawling Workflow
 
-1. Retrieve webpages
-2. Parse HTTP responses
-3. Extract useful HTML content and links
-4. Crawl additional pages
-5. Process pages concurrently
-6. Store crawled data
-7. Index content for searching
-8. Expose the system through an API
-9. Package and run the application with Docker
+SpiderThread uses a queue-based approach to discover and process webpages.
+
+1. The user provides a starting URL.
+2. The URL is added to the crawling queue.
+3. `CrawlManager` retrieves the next URL.
+4. `WebCrawler` processes the webpage.
+5. `PageFetcher` retrieves its HTML content.
+6. `HtmlParser` identifies and extracts URLs.
+7. Newly discovered URLs are added to the queue.
+8. The process continues until the queue is empty or crawling is stopped.
+
+Sets are used to track discovered and visited URLs, helping prevent duplicate processing and unnecessary queue entries.
+
+## Project Goals
+
+The long-term goal is to develop SpiderThread into a complete web crawling and indexing application capable of:
+
+1. Retrieving webpages over HTTP and HTTPS.
+2. Parsing HTML and extracting relevant content.
+3. Discovering and recursively crawling additional webpages.
+4. Managing and processing multiple crawling operations.
+5. Processing webpages concurrently.
+6. Persisting crawled data in PostgreSQL.
+7. Indexing webpage content for searching.
+8. Exposing crawling and search functionality through a REST API.
+9. Packaging and deploying the application using Docker.
 
 ## Project Structure
 
 ```text
 SpiderThread/
-├── Main.java
-├── PageFetcher.java
-├── HttpResponseParser.java
-├── HtmlParser.java
-├── WebCrawler.java
-└── README.md
+├── pom.xml
+└── src/
+    └── main/
+        └── java/
+            ├── controller/
+            │   └── Main.java
+            ├── model/
+            │   ├── CrawlManager.java
+            │   ├── CrawlProgress.java
+            │   ├── HtmlParser.java
+            │   ├── PageFetcher.java
+            │   ├── UrlNormalizer.java
+            │   └── WebCrawler.java
+            └── view/
+                └── SpiderThreadDashboard.java
 ```
 
 ## Learning Objectives
 
-This project is being used to develop practical understanding of:
+SpiderThread is a learning project intended to develop practical experience with:
 
-* HTTP and networking
-* TCP/IP communication
-* Java sockets
-* Parsing
-* Object-oriented design
-* Data structures
-* Concurrency
-* Databases
-* REST APIs
-* Software architecture
-* Containerization
-* Search and indexing systems
+- HTTP protocols and networking
+- TCP/IP communication
+- Java application development
+- HTML parsing
+- Data structures and algorithms
+- Object-oriented design and software architecture
+- Java concurrency and multithreading
+- Database design and persistence
+- RESTful API development
+- Search and indexing systems
+- Containerization and deployment
+
+The primary objective is to understand the systems and engineering decisions behind a web crawler while building something incrementally from the ground up.
