@@ -47,6 +47,32 @@ Planned features:
 - Java Collections (`HashSet`, `Queue`, `List`)
 - Java Concurrency
 
+## Running the Application
+
+### Prerequisites
+
+- Java 25 or later
+- Maven 3.9 or later
+
+### Clone the Repository
+
+```bash
+git clone https://github.com/DylanBrowne/SpiderThread.git
+cd SpiderThread
+```
+
+### Build the Project
+
+```bash
+mvn clean compile
+```
+
+### Run the Application
+
+```bash
+mvn javafx:run
+```
+
 ## Architecture
 
 SpiderThread follows a separation-of-concerns approach, with individual components responsible for different parts of the crawling process.
